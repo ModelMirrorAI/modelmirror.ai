@@ -5,18 +5,19 @@
 // a shared build host cannot exhaust an anonymous quota. Runs before every
 // build and fails closed:
 // a missing or malformed board stops the build, so Pages keeps the last good
-// deploy.
+// deploy. A host error is retried first (fetch-retry.mjs).
 //
 // With STATE_AGS_BOARD set to a local file, the build reads that board instead
 // of the branch. The state-ags board workflow uses it to render the page's map
 // from the board it is about to publish, before the branch serves it.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fetchRetry } from "./fetch-retry.mjs";
 
 const REPO = "ModelMirrorAI/state-ags";
 const BRANCH = "board";
 
 async function get(url, accept) {
-  const r = await fetch(url, { headers: { accept, "user-agent": "modelmirror.ai-build" } });
+  const r = await fetchRetry(url, { headers: { accept, "user-agent": "modelmirror.ai-build" } });
   if (!r.ok) throw new Error(`${r.status} fetching ${url}`);
   return r;
 }
