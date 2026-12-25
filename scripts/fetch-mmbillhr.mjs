@@ -1,6 +1,7 @@
 // Fetch the billable-hours model outputs the site shows, at a pinned commit of
 // ModelMirrorAI/mmbillhr. Runs before every build. Bump SHA to update the page.
 import { mkdir, writeFile } from "node:fs/promises";
+import { fetchRetry } from "./fetch-retry.mjs";
 
 const REPO = "ModelMirrorAI/mmbillhr";
 const SHA = "9d8336c3cd5ae95b59b0855f5b5f7b5c3ed215d8";
@@ -11,7 +12,7 @@ const CHARTS = ["headline_leveling_light.svg", "headline_leveling_dark.svg", "he
                 "sensitivity_premium_light.svg", "sensitivity_premium_dark.svg"];
 
 async function get(path) {
-  const r = await fetch(RAW + path);
+  const r = await fetchRetry(RAW + path);
   if (!r.ok) throw new Error(`${r.status} fetching ${path}`);
   return Buffer.from(await r.arrayBuffer());
 }
